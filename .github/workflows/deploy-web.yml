@@ -13,12 +13,48 @@ env:
 
 permissions:
   contents: read
+  id-token: write # lets the job assume AWS_ROLE_ARN via GitHub OIDC
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Fail fast with a clear message instead of the generic
+      # "Could not load credentials from any providers" error.
+      - name: Check deployment secrets
+        id: preflight
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          missing=()
+          if [ -z "$AWS_ROLE_ARN" ] && { [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; }; then
+            missing+=("AWS_ROLE_ARN (or both AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)")
+          fi
+          [ -z "$S3_BUCKET_NAME" ] && missing+=("S3_BUCKET_NAME")
+          [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ] && missing+=("CLOUDFRONT_DISTRIBUTION_ID")
+          if [ ${#missing[@]} -gt 0 ]; then
+            for m in "${missing[@]}"; do
+              echo "::error title=Missing repository secret::$m is not set. Add it under Settings → Secrets and variables → Actions."
+            done
+            exit 1
+          fi
+          if [ -n "$AWS_ROLE_ARN" ]; then
+            echo "Using GitHub OIDC role."
+            echo "auth=oidc" >> "$GITHUB_OUTPUT"
+          else
+            echo "Using access keys."
+            echo "auth=keys" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -34,7 +70,15 @@ jobs:
         working-directory: app
         run: flutter build web --release --base-href /
 
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials (OIDC role)
+        if: steps.preflight.outputs.auth == 'oidc'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure AWS credentials (access keys)
+        if: steps.preflight.outputs.auth == 'keys'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}

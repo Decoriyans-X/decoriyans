@@ -32,10 +32,9 @@ class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: GoogleFonts.montserratTextTheme(base.textTheme).apply(
-        bodyColor: AppColors.text,
-        displayColor: AppColors.tealDark,
-      ),
+      textTheme: GoogleFonts.montserratTextTheme(
+        base.textTheme,
+      ).apply(bodyColor: AppColors.text, displayColor: AppColors.tealDark),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.teal,
         foregroundColor: AppColors.white,
@@ -47,7 +46,9 @@ class AppTheme {
           backgroundColor: AppColors.teal,
           foregroundColor: AppColors.white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -55,7 +56,9 @@ class AppTheme {
           foregroundColor: AppColors.teal,
           side: const BorderSide(color: AppColors.teal, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(

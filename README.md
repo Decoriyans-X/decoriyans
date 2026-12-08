@@ -22,7 +22,7 @@ Handcrafted artisan ecommerce for **web, iOS, and Android** — powered by Flutt
 ## Features
 
 - Logo-led teal & gold brand theme
-- Responsive home, shop, product, cart, checkout
+- Responsive home, shop, product, Amazon affiliate finds, cart, checkout
 - Unique AI-generated product & hero imagery
 - About & Contact (no Artisans page)
 - Free shipping threshold and order demo flow
@@ -57,12 +57,19 @@ terraform output s3_bucket_name
 terraform output cloudfront_distribution_id
 ```
 
-Point your domain registrar nameservers to the Route 53 values, then add GitHub Actions secrets:
+Point your domain registrar nameservers to the Route 53 values, then add GitHub Actions secrets
+(repo **Settings → Secrets and variables → Actions → New repository secret**):
 
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
-- `S3_BUCKET_NAME`
-- `CLOUDFRONT_DISTRIBUTION_ID`
+| Secret | Value |
+|--------|-------|
+| `S3_BUCKET_NAME` | `terraform output s3_bucket_name` |
+| `CLOUDFRONT_DISTRIBUTION_ID` | `terraform output cloudfront_distribution_id` |
+| `AWS_ROLE_ARN` *(recommended, keyless)* | `terraform output github_deploy_role_arn` |
+
+Instead of `AWS_ROLE_ARN` you can set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` for an IAM user
+with S3 write and CloudFront invalidation access. The **Deploy Decoriyans Website** workflow checks
+these secrets first and names any that are missing. Re-run it from the Actions tab
+(**Run workflow**) after adding them.
 
 ## Brand
 

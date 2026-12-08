@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../data/amazon_finds.dart';
 import '../data/products.dart';
 import '../models/product.dart';
 import '../theme/app_theme.dart';
+import '../widgets/amazon_find_card.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/product_card.dart';
 
@@ -15,7 +17,8 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final featured = featuredProducts();
-    final heroHeight = width >= 900 ? 480.0 : 360.0;
+    final amazonHomeFinds = amazonFinds.take(3).toList();
+    final heroHeight = width >= 900 ? 560.0 : 440.0;
 
     return CustomScrollView(
       slivers: [
@@ -120,7 +123,10 @@ class HomePage extends StatelessWidget {
               runSpacing: 16,
               children: const [
                 _TrustItem(Icons.favorite_border, '100% Handmade'),
-                _TrustItem(Icons.local_shipping_outlined, 'Free shipping \$75+'),
+                _TrustItem(
+                  Icons.local_shipping_outlined,
+                  'Free shipping \$75+',
+                ),
                 _TrustItem(Icons.verified_outlined, 'Curated craftsmanship'),
                 _TrustItem(Icons.lock_outline, 'Secure checkout'),
               ],
@@ -177,15 +183,82 @@ class HomePage extends StatelessWidget {
               crossAxisCount: width >= 1100
                   ? 4
                   : width >= 700
-                      ? 3
-                      : 2,
+                  ? 3
+                  : 2,
               mainAxisSpacing: 16,
               crossAxisSpacing: 16,
-              childAspectRatio: 0.68,
+              childAspectRatio: 0.64,
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) => ProductCard(product: featured[index]),
               childCount: featured.length,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            width >= 900 ? 48 : 16,
+            8,
+            width >= 900 ? 48 : 16,
+            16,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Amazon Finds',
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.tealDark,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'A few favorites we think you’ll love',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'As an Amazon Associate, we earn from qualifying purchases.',
+                        style: TextStyle(color: AppColors.muted, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/finds'),
+                  child: const Text('View all'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            width >= 900 ? 48 : 16,
+            0,
+            width >= 900 ? 48 : 16,
+            40,
+          ),
+          sliver: SliverGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: width >= 1100
+                  ? 3
+                  : width >= 650
+                  ? 2
+                  : 1,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              mainAxisExtent: 416,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => AmazonFindCard(find: amazonHomeFinds[index]),
+              childCount: amazonHomeFinds.length,
             ),
           ),
         ),
@@ -293,15 +366,15 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.tealDark,
+      color: AppColors.creamDark,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
       child: Column(
         children: [
-          const BrandLogo(height: 48, onDark: true),
+          const BrandLogo(height: 48),
           const SizedBox(height: 12),
           Text(
             '© ${DateTime.now().year} Decoriyans · ${SiteConfig.domain}',
-            style: const TextStyle(color: AppColors.cream, fontSize: 13),
+            style: const TextStyle(color: AppColors.tealDark, fontSize: 13),
           ),
         ],
       ),

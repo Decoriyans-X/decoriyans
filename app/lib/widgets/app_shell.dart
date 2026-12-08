@@ -11,8 +11,7 @@ class AppShell extends StatelessWidget {
 
   final Widget child;
 
-  bool _isWide(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= 900;
+  bool _isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +34,7 @@ class AppShell extends StatelessWidget {
         actions: [
           if (wide) ...[
             _NavLink(label: 'Shop', path: '/shop', current: location),
+            _NavLink(label: 'Amazon Finds', path: '/finds', current: location),
             _NavLink(label: 'Our Story', path: '/about', current: location),
             _NavLink(label: 'Contact', path: '/contact', current: location),
             const SizedBox(width: 8),
@@ -56,6 +56,7 @@ class AppShell extends StatelessWidget {
               itemBuilder: (context) => const [
                 PopupMenuItem(value: '/', child: Text('Home')),
                 PopupMenuItem(value: '/shop', child: Text('Shop')),
+                PopupMenuItem(value: '/finds', child: Text('Amazon Finds')),
                 PopupMenuItem(value: '/about', child: Text('Our Story')),
                 PopupMenuItem(value: '/contact', child: Text('Contact')),
                 PopupMenuItem(value: '/cart', child: Text('Cart')),
@@ -112,7 +113,9 @@ class AppShell extends StatelessWidget {
   }
 
   int _tabIndex(String location) {
-    if (location.startsWith('/shop') || location.startsWith('/product')) {
+    if (location.startsWith('/shop') ||
+        location.startsWith('/product') ||
+        location.startsWith('/finds')) {
       return 1;
     }
     if (location.startsWith('/cart') || location.startsWith('/checkout')) {

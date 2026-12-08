@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'pages/about_page.dart';
+import 'pages/amazon_finds_page.dart';
 import 'pages/cart_page.dart';
 import 'pages/checkout_page.dart';
 import 'pages/contact_page.dart';
@@ -48,6 +49,10 @@ class _DecoriyansAppState extends State<DecoriyansApp> {
               builder: (context, state) => ShopPage(
                 categoryName: state.uri.queryParameters['category'],
               ),
+            ),
+            GoRoute(
+              path: '/finds',
+              builder: (context, state) => const AmazonFindsPage(),
             ),
             GoRoute(
               path: '/product/:slug',
